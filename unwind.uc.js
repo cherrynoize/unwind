@@ -1,8 +1,9 @@
 // ==UserScript==
 // @name        Unwind
-// @description Smoothly bookmark tabs/spaces and reopen them later
+// @description Bookmark tabs/spaces and reopen them later
 // ==/UserScript==
 (() => {
+  console.log("[Unwind] script loaded");
   const ROOT = "Unwind", B = PlacesUtils.bookmarks;
   const NAMES = { menu: "Bookmarks Menu", toolbar: "Bookmarks Toolbar", unfiled: "Other Bookmarks", mobile: "Mobile" };
   const UNSAFE = /^(javascript|place|data):/;
@@ -517,8 +518,9 @@
   const SEP_BEFORE = new Set(["unwindTab", "openAll"]);
 
   function installTabMenu() {
+    if (document.getElementById("unwind-tab-menu")) return true;
     const tabMenu = document.getElementById("tabContextMenu");
-    if (!tabMenu || document.getElementById("unwind-tab-menu")) return;
+    if (!tabMenu) return note("tab menu: #tabContextMenu not found");
     const menu = document.createXULElement("menu");
     menu.id = "unwind-tab-menu";
     menu.setAttribute("label", "Unwind");
@@ -542,13 +544,17 @@
     });
     const ref = tabMenu.querySelector("#context_closeTab");
     (ref?.parentNode ?? tabMenu).insertBefore(menu, ref ?? null);
+    console.log("[Unwind] tab context menu entry added");
+    return true;
   }
 
   // Adds an "Unwind" entry with its own subview to the main app menu
   function installAppMenu() {
+    if (document.getElementById("unwind-appmenu-view")) return true;
     const mainView = document.getElementById("appMenu-protonMainView");
     const cache = document.getElementById("appMenu-viewCache");
-    if (!mainView || !cache || document.getElementById("unwind-appmenu-view")) return false;
+    if (!mainView || !cache)
+      return note(`app menu: not found (main view: ${!!mainView}, view cache: ${!!cache})`);
     const button = (label, extra = {}) => {
       const b = document.createXULElement("toolbarbutton");
       b.className = "subviewbutton";
@@ -589,16 +595,27 @@
     const list = mainView.querySelector(".panel-subview-body") ?? mainView;
     const settings = list.querySelector("#appMenu-settings-button");
     list.insertBefore(entry, settings ?? null);
+    console.log("[Unwind] app menu entry added");
     return true;
   }
 
+  // Logs a problem once and returns false
+  const noted = new Set();
+  const note = msg => {
+    if (!noted.has(msg)) { noted.add(msg); console.warn("[Unwind] " + msg); }
+    return false;
+  };
+
   function installMenus() {
-    for (const install of [installTabMenu, () => {
-      // The app menu may not be built yet at startup, so retry when it first opens
-      if (!installAppMenu()) PanelUI.panel?.addEventListener("popupshowing", () => installAppMenu(), { once: true });
-    }]) {
-      try { install(); } catch (e) { console.error("Unwind menu:", e); }
-    }
+    const attempt = fn => { try { return fn(); } catch (e) { console.error("[Unwind] menu install failed:", e); return false; } };
+    attempt(installTabMenu);
+    attempt(installAppMenu);
+    // Menus can be built lazily, so also try whenever one is about to open
+    document.addEventListener("popupshowing", e => {
+      const id = e.target?.id;
+      if (id === "tabContextMenu") attempt(installTabMenu);
+      else if (id === "appMenu-popup" || e.target === PanelUI?.panel) attempt(installAppMenu);
+    }, true);
   }
 
   function combo(e) {
@@ -770,6 +787,7 @@
   }, true);
 
   installMenus();
+  console.log("[Unwind] ready, shortcuts:", JSON.stringify(keys()));
 
   if (!document.currentScript && !window.UC_API && !window._ucUtils) show();
 })();
