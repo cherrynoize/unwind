@@ -1,6 +1,6 @@
 # Unwind
 
-Bookmark your open tabs, spaces and tab folders in one click, then bring them back later into a space, a tab folder or a new window.
+Bookmark your open tabs, spaces and tab folders in one click, then bring them back later into a space, a tab folder or a new window. Basically you can shove the mess you've made from your tabs into your bookmarks, so you can ignore that forever and go on with your life, but fully-customizable.
 
 Unwind is a [Sine](https://github.com/CosmoCreeper/Sine) mod for [Zen Browser](https://zen-browser.app/), written in JavaScript.
 
