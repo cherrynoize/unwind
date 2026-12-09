@@ -575,9 +575,6 @@
     view.setAttribute("title", "Unwind");
     const body = document.createXULElement("vbox");
     body.className = "panel-subview-body";
-    const back = button("‹ Unwind", { closemenu: "none" });
-    back.addEventListener("command", () => view.closest("panelmultiview")?.goBack());
-    body.append(back, document.createXULElement("toolbarseparator"));
     const items = {};
     for (const [id, [label]] of Object.entries(ACTIONS)) {
       if (SEP_BEFORE.has(id)) body.append(document.createXULElement("toolbarseparator"));
@@ -797,5 +794,4 @@
   installMenus();
   console.log("[Unwind] ready, shortcuts:", JSON.stringify(keys()));
 
-  if (!document.currentScript && !window.UC_API && !window._ucUtils) show();
 })();
