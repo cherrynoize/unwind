@@ -40,7 +40,7 @@
   const KEYS_PREF = "unwind.shortcuts";
   const DEFAULT_KEYS = {
     toggle: "Ctrl+Alt+B", tabs: "Ctrl+Alt+1", marks: "Ctrl+Alt+2",
-    unwindTab: "Ctrl+Alt+U", unwindSpace: "Ctrl+Alt+S", unwindAll: "Ctrl+Alt+Shift+U", openAll: "Ctrl+Alt+O"
+    unwindTab: "Ctrl+Alt+U", unwindSpace: "Ctrl+Alt+S", unwindAll: "Ctrl+Alt+Shift+U", openAll: "Ctrl+Alt+Shift+O"
   };
   const keys = () => ({ ...DEFAULT_KEYS, ...getJSON(KEYS_PREF, {}) });
 
