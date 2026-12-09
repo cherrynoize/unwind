@@ -5,10 +5,19 @@
   "homepage": "https://github.com/cherrynoize/unwind",
   "readme": "https://raw.githubusercontent.com/cherrynoize/unwind/main/README.md",
   "image": "https://raw.githubusercontent.com/cherrynoize/unwind/main/screenshot.png",
-  "author": "YOUR-USER",
-  "version": "0.0.1",
-  "tags": ["tabs", "bookmarks", "spaces", "workflow"],
+  "author": "cherrynoize",
+  "version": "0.1.0",
   "createdAt": "2026-12-09",
   "updatedAt": "2026-12-09",
-  "preferences": "preferences.json"
+  "style": {},
+  "scripts": {
+    "unwind.uc.js": {
+      "name": "Unwind",
+      "description": "Panel, shortcuts and menu entries for bookmarking and restoring tabs and spaces.",
+      "include": ["chrome://browser/content/browser.xhtml"]
+    }
+  },
+  "preferences": "preferences.json",
+  "tags": ["tabs", "bookmarks", "spaces", "workflow"],
+  "fork": ["zen"]
 }
