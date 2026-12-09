@@ -9,5 +9,6 @@
   "version": "0.0.1",
   "tags": ["tabs", "bookmarks", "spaces", "workflow"],
   "createdAt": "2026-12-09",
-  "updatedAt": "2026-12-09"
+  "updatedAt": "2026-12-09",
+  "preferences": "preferences.json"
 }
