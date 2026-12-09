@@ -4,6 +4,8 @@ Bookmark your open tabs, spaces and tab folders in one click, then bring them ba
 
 Unwind is a [Sine](https://github.com/CosmoCreeper/Sine) mod for [Zen Browser](https://zen-browser.app/), written in JavaScript.
 
+<img src="screenshot.png" align="center">
+
 ## Install
 
 1. Install [Sine](https://github.com/CosmoCreeper/Sine) and restart Zen.
