@@ -548,9 +548,13 @@
     return true;
   }
 
+  // The app menu's views live in a template where getElementById can't find them,
+  // so a flag (not a DOM lookup) says whether our entry is already there
+  let appMenuDone = false;
+
   // Adds an "Unwind" entry with its own subview to the main app menu
   function installAppMenu() {
-    if (document.getElementById("unwind-appmenu-view")) return true;
+    if (appMenuDone) return true;
     // Newer Firefox keeps the main view inside the view cache template, where getElementById can't see it
     const find = id => document.getElementById(id) ??
       (typeof PanelMultiView !== "undefined" ? PanelMultiView.getViewNode(document, id) : null);
@@ -598,6 +602,7 @@
     const list = mainView.querySelector(".panel-subview-body") ?? mainView;
     const settings = list.querySelector("#appMenu-settings-button");
     list.insertBefore(entry, settings ?? null);
+    appMenuDone = true;
     console.log("[Unwind] app menu entry added");
     return true;
   }
