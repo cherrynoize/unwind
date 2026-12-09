@@ -15,7 +15,9 @@ Unwind is a [Sine](https://github.com/CosmoCreeper/Sine) mod for [Zen Browser](h
 
 ## Usage
 
-Press `Ctrl+Alt+B` (or run a shortcut below) to open the Unwind panel over the sidebar. It has three views:
+Check the current default shortcuts in the settings or open the panel from the app menu or a tab's context menu **Unwind** submenu.
+
+The panel has three views:
 
 - **Tabs:** pick tabs, folders or whole spaces and bookmark them. Folder structure is kept, and each space is saved as a folder inside your destination.
 - **Bookmarks:** pick bookmarks or folders and open them again.
