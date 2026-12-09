@@ -1,8 +1,8 @@
 # Unwind
 
-Bookmark your open tabs, spaces and tab folders in one click, then bring them back later into a space, a tab folder or a new window. Good for clearing the sidebar at the end of a work session without losing anything.
+Bookmark your open tabs, spaces and tab folders in one click, then bring them back later into a space, a tab folder or a new window.
 
-Unwind is a JavaScript mod for [Zen Browser](https://zen-browser.app/), installed through [Sine](https://github.com/CosmoCreeper/Sine).
+Unwind is a [Sine](https://github.com/CosmoCreeper/Sine) mod for [Zen Browser](https://zen-browser.app/), written in JavaScript.
 
 ## Install
 
@@ -10,7 +10,7 @@ Unwind is a JavaScript mod for [Zen Browser](https://zen-browser.app/), installe
 2. Once Unwind is in the Sine marketplace, install it from **Settings → Sine Mods**.
 3. Until then, or to test a development version:
    1. In Sine's settings, turn on installing JS from unofficial sources (Unwind is a JavaScript mod).
-   2. Paste `cherrynoize/unwind` into the box under the marketplace.
+   2. Add `cherrynoize/unwind` into the "add from repo box".
    3. Restart Zen when Sine asks. If Unwind doesn't load, open `about:support` and click **Clear startup cache**.
 
 ## Usage
@@ -62,9 +62,9 @@ All shortcuts work from anywhere in the browser window and can be changed in the
 | Unwind current tab | `Ctrl+Alt+U` |
 | Unwind current space | `Ctrl+Alt+S` |
 | Unwind all open tabs | `Ctrl+Alt+Shift+U` |
-| Open all unwound bookmarks | `Ctrl+Alt+O` |
+| Open all unwound bookmarks | `Ctrl+Alt+Shift+O` |
 
-The three unwind shortcuts work without opening the panel. They always close the tabs they save, apply your Tidy up settings and show a short confirmation. Essential tabs and blank tabs are never unwound.
+The three unwind shortcuts do not open the panel. They always close the tabs they save, apply your **tidy up** settings and show a short confirmation. Essential tabs and blank tabs are never unwound.
 
 "Open all unwound bookmarks" opens everything in your destination folder using the current **Open in** setting.
 
