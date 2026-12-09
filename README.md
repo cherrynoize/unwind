@@ -9,11 +9,9 @@ Unwind is a [Sine](https://github.com/CosmoCreeper/Sine) mod for [Zen Browser](h
 ## Install
 
 1. Install [Sine](https://github.com/CosmoCreeper/Sine) and restart Zen.
-2. Once Unwind is in the Sine marketplace, install it from **Settings → Sine Mods**.
-3. Until then, or to test a development version:
-   1. In Sine's settings, turn on installing JS from unofficial sources (Unwind is a JavaScript mod).
-   2. Enter `cherrynoize/unwind` into the "add from repo box".
-   3. If Unwind doesn't load, try restarting Zen or going to `about:support` and clicking on **Clear startup cache**.
+2. In Sine's settings, turn on installing JS from unofficial sources (Unwind is a JavaScript mod).
+3. Enter `cherrynoize/unwind` into the "add from repo box".
+4. If Unwind doesn't load, try restarting Zen or going to `about:support` and clicking on **Clear startup cache**.
 
 ## Usage
 
