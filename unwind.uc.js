@@ -551,7 +551,10 @@
   // Adds an "Unwind" entry with its own subview to the main app menu
   function installAppMenu() {
     if (document.getElementById("unwind-appmenu-view")) return true;
-    const mainView = document.getElementById("appMenu-protonMainView");
+    // Newer Firefox keeps the main view inside the view cache template, where getElementById can't see it
+    const find = id => document.getElementById(id) ??
+      (typeof PanelMultiView !== "undefined" ? PanelMultiView.getViewNode(document, id) : null);
+    const mainView = find("appMenu-mainView") ?? find("appMenu-protonMainView") ?? PanelUI?.mainView;
     const cache = document.getElementById("appMenu-viewCache");
     if (!mainView || !cache)
       return note(`app menu: not found (main view: ${!!mainView}, view cache: ${!!cache})`);
