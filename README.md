@@ -74,6 +74,10 @@ The three unwind shortcuts do not open the panel. They always close the tabs the
 
 - Opening into a new window flattens folders.
 
+## Known bugs
+
+- Disabling and reenabling/readding the mod adds a second submenu entry in the app menu.
+
 ## Contributing
 
 Issues and pull requests are welcome. When reporting a bug, include your Zen version, your OS and any errors from the Browser Console (`Ctrl+Shift+J`).
