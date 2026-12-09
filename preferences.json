@@ -1,0 +1,51 @@
+[
+  {
+    "property": "mod.unwind.key_toggle",
+    "label": "Toggle sidebar panel",
+    "type": "string",
+    "defaultValue": "Ctrl+Alt+B",
+    "placeholder": "e.g. Ctrl+Alt+B"
+  },
+  {
+    "property": "mod.unwind.key_tabs",
+    "label": "Open Tabs view",
+    "type": "string",
+    "defaultValue": "Ctrl+Alt+1",
+    "placeholder": "e.g. Ctrl+Alt+1"
+  },
+  {
+    "property": "mod.unwind.key_marks",
+    "label": "Open Bookmarks view",
+    "type": "string",
+    "defaultValue": "Ctrl+Alt+2",
+    "placeholder": "e.g. Ctrl+Alt+2"
+  },
+  {
+    "property": "mod.unwind.key_unwindTab",
+    "label": "Unwind current tab",
+    "type": "string",
+    "defaultValue": "Ctrl+Alt+U",
+    "placeholder": "e.g. Ctrl+Alt+U"
+  },
+  {
+    "property": "mod.unwind.key_unwindSpace",
+    "label": "Unwind current space",
+    "type": "string",
+    "defaultValue": "Ctrl+Alt+S",
+    "placeholder": "e.g. Ctrl+Alt+S"
+  },
+  {
+    "property": "mod.unwind.key_unwindAll",
+    "label": "Unwind all open tabs",
+    "type": "string",
+    "defaultValue": "Ctrl+Alt+Shift+U",
+    "placeholder": "e.g. Ctrl+Alt+Shift+U"
+  },
+  {
+    "property": "mod.unwind.key_openAll",
+    "label": "Open all unwound bookmarks",
+    "type": "string",
+    "defaultValue": "Ctrl+Alt+O",
+    "placeholder": "e.g. Ctrl+Alt+O"
+  }
+]
