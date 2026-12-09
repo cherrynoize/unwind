@@ -1,7 +1,6 @@
 // ==UserScript==
 // @name        Unwind
-// @description Bookmark tabs/spaces and reopen them later, with shortcuts
-// @include     main
+// @description Smoothly bookmark tabs/spaces and reopen them later
 // ==/UserScript==
 (() => {
   const ROOT = "Unwind", B = PlacesUtils.bookmarks;
@@ -36,13 +35,30 @@
   const targetPref = () => ({ mode: "current", name: "", icon: "", ...getJSON(TARGET_PREF, {}) });
   const setTarget = patch => setJSON(TARGET_PREF, { ...targetPref(), ...patch });
 
-  // Keyboard shortcuts, "" means unbound
-  const KEYS_PREF = "unwind.shortcuts";
+  // Keyboard shortcuts, one string pref each (editable in Sine's settings), "" means unbound
   const DEFAULT_KEYS = {
     toggle: "Ctrl+Alt+B", tabs: "Ctrl+Alt+1", marks: "Ctrl+Alt+2",
-    unwindTab: "Ctrl+Alt+U", unwindSpace: "Ctrl+Alt+S", unwindAll: "Ctrl+Alt+Shift+U", openAll: "Ctrl+Alt+Shift+O"
+    unwindTab: "Ctrl+Alt+U", unwindSpace: "Ctrl+Alt+S", unwindAll: "Ctrl+Alt+Shift+U", openAll: "Ctrl+Alt+O"
   };
-  const keys = () => ({ ...DEFAULT_KEYS, ...getJSON(KEYS_PREF, {}) });
+  const keyPref = id => "mod.unwind.key_" + id;
+
+  // "ctrl + alt + b" -> "Ctrl+Alt+B", so typed shortcuts match however they are written
+  function normalize(text) {
+    const mods = new Set();
+    let key = "";
+    for (const part of String(text).split("+").map(p => p.trim()).filter(Boolean)) {
+      const l = part.toLowerCase();
+      if (["ctrl", "control"].includes(l)) mods.add("Ctrl");
+      else if (["alt", "option"].includes(l)) mods.add("Alt");
+      else if (l === "shift") mods.add("Shift");
+      else if (["meta", "cmd", "command", "super", "win"].includes(l)) mods.add("Meta");
+      else key = part.length === 1 ? part.toUpperCase() : part[0].toUpperCase() + part.slice(1);
+    }
+    return key ? [...["Ctrl", "Alt", "Shift", "Meta"].filter(m => mods.has(m)), key].join("+") : "";
+  }
+
+  const keys = () => Object.fromEntries(Object.entries(DEFAULT_KEYS).map(([id, fallback]) => [id,
+    Services.prefs.prefHasUserValue(keyPref(id)) ? normalize(Services.prefs.getStringPref(keyPref(id), "")) : fallback]));
 
   // ---------- Zen / Places ----------
   // Nodes are {title, kids} for folders, {title, url, tab} for pages
@@ -308,9 +324,9 @@
   }
 
   // Quick actions: no panel, always close what they save
-  async function unwindQuick(scope) {
+  async function unwindQuick(scope, tabs = [gBrowser.selectedTab]) {
     let tree = tabTree();
-    if (scope === "tab") tree = keepAll(tree, n => n.tab === gBrowser.selectedTab);
+    if (scope === "tab") tree = keepAll(tree, n => tabs.includes(n.tab));
     else if (scope === "space") tree = keepAll(tree.filter(s => s.ws === gZenWorkspaces.activeWorkspace), () => true);
     else tree = keepAll(tree, () => true);
     if (!tree.length) return toast("Nothing to unwind");
@@ -490,6 +506,101 @@
     openAll: ["Open all unwound bookmarks", () => openAllQuick()]
   };
 
+  // Runs an action; "unwind tab" can be pointed at specific tabs (tab context menu)
+  const runAction = async (id, tabs) => {
+    try { await (id === "unwindTab" && tabs ? unwindQuick("tab", tabs) : ACTIONS[id][1]()); }
+    catch (err) { console.error(err); toast("Unwind: " + err.message); }
+  };
+
+  // ---------- Menus ----------
+  // Separators go before these actions: views | unwinding | opening
+  const SEP_BEFORE = new Set(["unwindTab", "openAll"]);
+
+  function installTabMenu() {
+    const tabMenu = document.getElementById("tabContextMenu");
+    if (!tabMenu || document.getElementById("unwind-tab-menu")) return;
+    const menu = document.createXULElement("menu");
+    menu.id = "unwind-tab-menu";
+    menu.setAttribute("label", "Unwind");
+    const popup = document.createXULElement("menupopup");
+    menu.append(popup);
+    const items = {};
+    let target; // right-clicked tab, or the whole multi-selection
+    for (const [id, [label]] of Object.entries(ACTIONS)) {
+      if (SEP_BEFORE.has(id)) popup.append(document.createXULElement("menuseparator"));
+      const item = document.createXULElement("menuitem");
+      item.setAttribute("label", id === "unwindTab" ? "Unwind this tab" : label);
+      item.addEventListener("command", () => runAction(id, target));
+      items[id] = item;
+      popup.append(item);
+    }
+    popup.addEventListener("popupshowing", () => {
+      const t = TabContextMenu.contextTab;
+      target = t?.multiselected ? gBrowser.selectedTabs : t ? [t] : undefined;
+      const bound = keys();
+      for (const id in items) items[id].setAttribute("acceltext", bound[id] || "");
+    });
+    const ref = tabMenu.querySelector("#context_closeTab");
+    (ref?.parentNode ?? tabMenu).insertBefore(menu, ref ?? null);
+  }
+
+  // Adds an "Unwind" entry with its own subview to the main app menu
+  function installAppMenu() {
+    const mainView = document.getElementById("appMenu-protonMainView");
+    const cache = document.getElementById("appMenu-viewCache");
+    if (!mainView || !cache || document.getElementById("unwind-appmenu-view")) return false;
+    const button = (label, extra = {}) => {
+      const b = document.createXULElement("toolbarbutton");
+      b.className = "subviewbutton";
+      b.setAttribute("label", label);
+      for (const [k, v] of Object.entries(extra)) b.setAttribute(k, v);
+      return b;
+    };
+
+    const view = document.createXULElement("panelview");
+    view.id = "unwind-appmenu-view";
+    view.setAttribute("title", "Unwind");
+    const body = document.createXULElement("vbox");
+    body.className = "panel-subview-body";
+    const back = button("‹ Unwind", { closemenu: "none" });
+    back.addEventListener("command", () => view.closest("panelmultiview")?.goBack());
+    body.append(back, document.createXULElement("toolbarseparator"));
+    const items = {};
+    for (const [id, [label]] of Object.entries(ACTIONS)) {
+      if (SEP_BEFORE.has(id)) body.append(document.createXULElement("toolbarseparator"));
+      const item = button(label);
+      item.addEventListener("command", () => runAction(id));
+      items[id] = item;
+      body.append(item);
+    }
+    view.append(body);
+    view.addEventListener("ViewShowing", () => {
+      const bound = keys();
+      for (const id in items) {
+        if (bound[id]) items[id].setAttribute("shortcut", bound[id]);
+        else items[id].removeAttribute("shortcut");
+      }
+    });
+    (cache.content ?? cache).append(view);
+
+    const entry = button("Unwind", { id: "unwind-appmenu-button", closemenu: "none" });
+    entry.classList.add("subviewbutton-nav");
+    entry.addEventListener("command", () => PanelUI.showSubView("unwind-appmenu-view", entry));
+    const list = mainView.querySelector(".panel-subview-body") ?? mainView;
+    const settings = list.querySelector("#appMenu-settings-button");
+    list.insertBefore(entry, settings ?? null);
+    return true;
+  }
+
+  function installMenus() {
+    for (const install of [installTabMenu, () => {
+      // The app menu may not be built yet at startup, so retry when it first opens
+      if (!installAppMenu()) PanelUI.panel?.addEventListener("popupshowing", () => installAppMenu(), { once: true });
+    }]) {
+      try { install(); } catch (e) { console.error("Unwind menu:", e); }
+    }
+  }
+
   function combo(e) {
     if (/^(Control|Alt|Shift|Meta|OS)(Left|Right)$/.test(e.code)) return "";
     const key = e.code.replace(/^(Key|Digit)/, "");
@@ -512,7 +623,7 @@
     const hint = el("div", {}, "Click a shortcut, then press the new keys. Esc cancels, Backspace clears.");
     hint.style.cssText = "opacity:.65;font-size:12px;padding:4px";
     const reset = el("button", { textContent: "Reset to defaults", onclick: () => {
-      Services.prefs.clearUserPref(KEYS_PREF);
+      for (const id in DEFAULT_KEYS) Services.prefs.clearUserPref(keyPref(id));
       refresh();
     } });
     return [...rows, hint, reset];
@@ -641,10 +752,9 @@
       if (e.key === "Escape") { recording = null; return show("keys"); }
       const c = e.key === "Backspace" || e.key === "Delete" ? "" : combo(e);
       if (!c && e.key !== "Backspace" && e.key !== "Delete") return; // wait for a real combo
-      const next = keys();
-      for (const k of Object.keys(next)) if (c && next[k] === c) next[k] = "";
-      next[id] = c;
-      setJSON(KEYS_PREF, next);
+      const now = keys();
+      for (const k of Object.keys(now)) if (c && k !== id && now[k] === c) Services.prefs.setStringPref(keyPref(k), "");
+      Services.prefs.setStringPref(keyPref(id), c);
       recording = null;
       button.classList.remove("rec");
       return show("keys");
@@ -656,8 +766,10 @@
     if (!id) return;
     e.preventDefault();
     e.stopPropagation();
-    try { await ACTIONS[id][1](); } catch (err) { console.error(err); toast("Unwind: " + err.message); }
+    await runAction(id);
   }, true);
+
+  installMenus();
 
   if (!document.currentScript && !window.UC_API && !window._ucUtils) show();
 })();
