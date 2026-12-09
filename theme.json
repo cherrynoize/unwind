@@ -1,12 +1,12 @@
 {
-  "id": "REPLACE-WITH-A-UUID-V4",
+  "id": "b2459394-ddd1-4f32-97b7-d646da86c6d9",
   "name": "Unwind",
-  "description": "Bookmark tabs, spaces and folders in one click, then reopen them later in a space, tab folder or new window. Fully configurable shortcuts.",
-  "homepage": "https://github.com/YOUR-USER/unwind",
-  "readme": "https://raw.githubusercontent.com/YOUR-USER/unwind/main/README.md",
-  "image": "https://raw.githubusercontent.com/YOUR-USER/unwind/main/screenshot.png",
+  "description": "Bookmark tabs, spaces and folders in one click, then reopen them later in a space, tab folder or new window.",
+  "homepage": "https://github.com/cherrynoize/unwind",
+  "readme": "https://raw.githubusercontent.com/cherrynoize/unwind/main/README.md",
+  "image": "https://raw.githubusercontent.com/cherrynoize/unwind/main/screenshot.png",
   "author": "YOUR-USER",
-  "version": "1.0.0",
+  "version": "0.0.1",
   "tags": ["tabs", "bookmarks", "spaces", "workflow"],
   "createdAt": "2026-12-09",
   "updatedAt": "2026-12-09"
